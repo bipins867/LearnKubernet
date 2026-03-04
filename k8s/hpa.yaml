@@ -1,0 +1,47 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: kube-node-hpa
+spec:
+  # ── Target — the Deployment to auto-scale ───────────────────────────────────
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: kube-node-app
+
+  # ── Replica bounds ──────────────────────────────────────────────────────────
+  minReplicas: 2 # Never go below 2 pods (HA minimum)
+  maxReplicas: 6 # Never exceed 6 pods
+
+  # ── Scaling metrics ─────────────────────────────────────────────────────────
+  metrics:
+    # Scale UP when average CPU > 50% of the requested 100m
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+
+    # Scale UP when average memory > 70% of the requested 128Mi
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+  # ── Scaling behavior (prevents thrashing) ───────────────────────────────────
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 30 # Wait 30s before scaling up again
+      policies:
+        - type: Pods
+          value: 2 # Add at most 2 pods at once
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 120 # Wait 2 min before scaling down
+      policies:
+        - type: Pods
+          value: 1 # Remove at most 1 pod at once
+          periodSeconds: 60

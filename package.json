@@ -1,0 +1,16 @@
+{
+  "name": "kube-node-app",
+  "version": "1.0.0",
+  "description": "Simple Node.js app to demo Kubernetes features — load balancing, auto-healing, auto-scaling",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

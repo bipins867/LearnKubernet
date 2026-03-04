@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-node-service
+  labels:
+    app: kube-node-app
+spec:
+  # ── NodePort exposes the Service on a static port on EVERY node ─────────────
+  # Kubernetes automatically LOAD BALANCES traffic across all healthy pods.
+  # Round-robin is the default scheduling policy.
+  type: NodePort
+
+  selector:
+    # This selector links the Service to all pods with this label.
+    # All 3 deployment pods will receive traffic.
+    app: kube-node-app
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80 # ClusterIP port (internal cluster communication)
+      targetPort: 3000 # Pod port (where app.js listens)
+      nodePort:
+        30080 # External port on the host machine
+        # Access via: http://localhost:30080
+
+  # ── Session affinity: None = true round-robin across pods ──────────────────
+  # Setting this to ClientIP would pin each client to one pod (not what we want).
+  sessionAffinity: None
